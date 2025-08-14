@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Italy Trip 2025 Map</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css"
+    integrity="sha512-sA+ePHZcRiyYQVr6H9xG+m1OQ/d8YSlLKvZrBQoZB+LSSPQ5O7QqLMhPLsD3rMnFCsOJ2O+i0tT7v0lrhXv4sg=="
+    crossorigin=""
+  />
+  <style>
+    html, body, #map { height: 100%; margin: 0; padding: 0; }
+    .leaflet-popup-content { font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"
+    integrity="sha512-nmmAPeB2D+tpkl38LZLvpDMbXrZqcYAvSlk4zzF4WTrY1bVZRfMIyA7fEVfDXpdr5Vo8Psp+Hb4cZQfZagKQ7Q=="
+    crossorigin=""
+  ></script>
+
+  <script>
+    var map = L.map('map').setView([42.5, 12.5], 6);
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    const points = {
+      "SFO": [37.6213, -122.3790],
+      "FCO": [41.8003, 12.2500],
+      "Rome": [41.9028, 12.4964],
+      "Naples / Amalfi Coast": [40.8518, 14.2681],
+      "Florence": [43.7696, 11.2558],
+      "Pisa": [43.7228, 10.4017],
+      "Venice": [45.4408, 12.3155]
+    };
+
+    const labels = {
+      "SFO": "SFO<br>Depart Sept 22",
+      "FCO": "Rome Fiumicino (FCO)<br>Arrive Sept 23 - Depart Oct 7",
+      "Rome": "Rome<br>Sept 23, 26–Oct 1, Oct 7",
+      "Naples / Amalfi Coast": "Naples / Amalfi<br>Sept 23–26",
+      "Florence": "Florence<br>Oct 1–7",
+      "Pisa": "Pisa<br>Day trip",
+      "Venice": "Venice<br>Oct 4"
+    };
+
+    const pathPairs = [
+      ["SFO", "FCO"],
+      ["FCO", "Rome"],
+      ["Rome", "Naples / Amalfi Coast"],
+      ["Naples / Amalfi Coast", "Rome"],
+      ["Rome", "Florence"],
+      ["Florence", "Pisa"],
+      ["Florence", "Venice"],
+      ["Venice", "Florence"],
+      ["Florence", "Rome"],
+      ["Rome", "FCO"],
+      ["FCO", "SFO"]
+    ];
+
+    for (const [city, coords] of Object.entries(points)) {
+      L.circleMarker(coords, {
+        radius: 6,
+        fillColor: "#0074D9",
+        color: "#000",
+        weight: 1,
+        opacity: 1,
+        fillOpacity: 0.9
+      }).addTo(map).bindPopup(labels[city]);
+    }
+
+    function drawArrowLine(start, end, color) {
+      const polyline = L.polyline([start, end], {
+        color: color,
+        weight: 3,
+        opacity: 0.9
+      }).addTo(map);
+
+      // Mid-point directional triangle (very lightweight workaround)
+      const arrowLat = (start[0] + end[0]) / 2;
+      const arrowLng = (start[1] + end[1]) / 2;
+      L.circleMarker([arrowLat, arrowLng], {
+        radius: 4,
+        color: color,
+        fillColor: color,
+        fillOpacity: 0.7
+      }).addTo(map);
+    }
+
+    for (const [from, to] of pathPairs) {
+      const fromCoords = points[from];
+      const toCoords = points[to];
+      const isFlight = from === "SFO" || to === "SFO" || from === "FCO" || to === "FCO";
+      const color = isFlight ? "#ff4136" : "#0074D9";
+      drawArrowLine(fromCoords, toCoords, color);
+    }
+  </script>
+</body>
+</html>
